@@ -39,7 +39,7 @@ const tableConfig: CrudTableConfig<{$entityName}QueryParams, {$entityName}Item> 
   fetchData: {$entityName}API.getPage,
   deleteByIds: {$entityName}API.deleteByIds,
   toolbarActions: ["create", "delete"],
-  tableTools: ["refresh", "columns", "search"],
+  tableTools: ["refresh", "search"],
   columns: [
     { type: "selection", width: 50 },
 {$contentColsCurd}

@@ -1003,6 +1003,7 @@ ORDER BY ORDINAL_POSITION ASC
             } elseif ($this->isDateFormType($formType)) {
                 if ($queryType === 4) {
                     $lines[] = "          <el-date-picker";
+                    $lines[] = "            class=\"w-field-lg\"";
                     $lines[] = "            v-model=\"params.{$fieldName}\"";
                     $lines[] = "            type=\"daterange\"";
                     $lines[] = "            range-separator=\"~\"";
@@ -1014,6 +1015,7 @@ ORDER BY ORDINAL_POSITION ASC
                     $type = $formType === 9 ? 'datetime' : 'date';
                     $format = $formType === 9 ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
                     $lines[] = "          <el-date-picker";
+                    $lines[] = "            class=\"w-field-lg\"";
                     $lines[] = "            v-model=\"params.{$fieldName}\"";
                     $lines[] = "            type=\"{$type}\"";
                     $lines[] = "            placeholder=\"{$label}\"";
@@ -1025,7 +1027,14 @@ ORDER BY ORDINAL_POSITION ASC
             } elseif ($formType === 6) {
                 $lines[] = "          <el-switch v-model=\"params.{$fieldName}\" :active-value=\"1\" :inactive-value=\"0\" />";
             } else {
-                $lines[] = "          <el-input v-model=\"params.{$fieldName}\" placeholder=\"{$label}\" clearable @keyup.enter=\"handleQuery()\" />";
+                if ($formType === 2) {
+                    $lines[] = "          <el-select v-model=\"params.{$fieldName}\" class=\"w-field-md\" placeholder=\"请选择{$label}\">";
+                    $lines[] = "            <el-option :value=\"1\" label=\"选项一\" />";
+                    $lines[] = "            <el-option :value=\"2\" label=\"选项二\" />";
+                    $lines[] = "          </el-select>";
+                } else {
+                    $lines[] = "          <el-input v-model=\"params.{$fieldName}\" placeholder=\"{$label}\" clearable />";
+                }
             }
             $lines[] = "        </el-form-item>";
         }
@@ -1099,6 +1108,7 @@ ORDER BY ORDINAL_POSITION ASC
                 $type = $formType === 9 ? 'datetime' : 'date';
                 $format = $formType === 9 ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
                 $lines[] = "          <el-date-picker";
+                $lines[] = "            class=\"w-field-lg\"";
                 $lines[] = "            v-model=\"formData.{$fieldName}\"";
                 $lines[] = "            type=\"{$type}\"";
                 $lines[] = "            placeholder=\"{$label}\"";

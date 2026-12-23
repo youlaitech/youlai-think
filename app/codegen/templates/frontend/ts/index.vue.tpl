@@ -1,49 +1,41 @@
 <template>
   <div class="page-container">
     <!-- 搜索 -->
-    <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+    <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
 {$searchFormItems}
         <el-form-item>
           <el-button type="primary" @click="handleQuery">搜索</el-button>
           <el-button @click="handleResetQuery">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    </SearchForm>
 
     <!-- 表格 -->
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar
+        :loading="loading"
+        @refresh="fetchData"
+        @toggle-fullscreen="toggleFullscreen"
+      >
         <el-button
-          v-hasPerm="['{$permPrefix}:create']"
-          type="primary"
-          @click="handleCreateClick()"
-        >新增</el-button>
-        <el-button
+          v-if="hasSelection"
           v-hasPerm="['{$permPrefix}:delete']"
           type="danger"
-          :disabled="!hasSelection"
+          plain
           @click="handleBatchDelete()"
-        >删除</el-button>
-        </div>
-        <div class="page-toolbar__right">
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="fetchData">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
+        >
+          批量删除 ({{ selectedIds.length }})
+        </el-button>
+        <el-button
+          v-hasPerm="['{$permPrefix}:create']"
+          :icon="Plus"
+          type="primary"
+          @click="handleCreateClick()"
+        >
+          新增
+        </el-button>
+      </TableToolbar>
 
       <div class="page-table-wrapper">
       <el-table
-        ref="dataTableRef"
         v-loading="loading"
         class="page-table"
         :data="list"
@@ -76,16 +68,15 @@
             </el-button>
           </template>
         </el-table-column>
-      </el-table>
+        </el-table>
       </div>
 
-      <pagination
+      <Pagination
         v-if="total > 0"
-        v-model:total="total"
-        v-model:page="params.pageNum"
-        v-model:limit="params.pageSize"
-        class="page-pagination"
-        @pagination="fetchData"
+        v-model:current-page="params.pageNum"
+        v-model:page-size="params.pageSize"
+        :total="total"
+        @change="fetchData"
       />
     </el-card>
 
@@ -116,7 +107,9 @@ import {
   type FormInstance,
   type FormRules,
 } from "element-plus";
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
+import SearchForm from "@/components/SearchForm/index.vue";
+import TableToolbar from "@/components/TableToolbar/index.vue";
 import { usePageTable, useTableSelection } from "@/composables";
 import {$entityName}API from "@/api/{$moduleName}/{$entityKebab}";
 import type { {$entityName}Item, {$entityName}Form, {$entityName}QueryParams } from "@/api/{$moduleName}/{$entityKebab}";
@@ -126,7 +119,7 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const queryFormRef = ref<FormInstance>();
+const searchFormRef = ref<InstanceType<typeof SearchForm>>();
 const dataFormRef = ref<FormInstance>();
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
@@ -142,7 +135,7 @@ const { loading, list, total, params, fetchData, handleQuery, handleResetQuery }
     pageSize: 10,
   } as {$entityName}QueryParams,
   request: {$entityName}API.getPage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
 
 const { selectedIds, hasSelection, handleSelectionChange } = useTableSelection<{$entityName}Item>();
