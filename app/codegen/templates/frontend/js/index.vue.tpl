@@ -2,10 +2,6 @@
   <div class="page-container">
     <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
 {$searchFormItems}
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">搜索</el-button>
-          <el-button @click="handleResetQuery">重置</el-button>
-        </el-form-item>
     </SearchForm>
 
     <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">

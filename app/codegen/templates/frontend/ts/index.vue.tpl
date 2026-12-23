@@ -3,9 +3,6 @@
     <!-- 搜索 -->
     <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
 {$searchFormItems}
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">搜索</el-button>
-          <el-button @click="handleResetQuery">重置</el-button>
     </SearchForm>
 
     <!-- 表格 -->
