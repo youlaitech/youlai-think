@@ -264,7 +264,7 @@ AI_MODEL=qwen-plus
 
 | 📱 Mobile live preview | [app.youlai.tech](https://app.youlai.tech) |
 
-| 🔗 API docs | [api.youlai.tech](https://api.youlai.tech/doc.html) |
+| 🔗 API docs | [www.youlai.tech](https://www.youlai.tech/doc.html) |
 
 | 🔗 Local API docs | [localhost:8000](http://localhost:8000) |
 
